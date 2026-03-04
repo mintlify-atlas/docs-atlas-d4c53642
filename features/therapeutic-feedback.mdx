@@ -1,0 +1,412 @@
+---
+title: Therapeutic feedback
+description: Generate personalized therapeutic responses using AI that combines conversation context with emotional analysis
+---
+
+SvaraAI provides AI-generated therapeutic feedback that analyzes both conversation content and detected emotions to offer personalized, empathetic responses. The system uses Google's Gemini 2.0 Flash model to generate contextually relevant therapeutic insights.
+
+## Overview
+
+Therapeutic feedback combines multiple data sources to create meaningful responses:
+
+<Steps>
+  <Step title="Data collection">
+    Gather conversation transcript and emotion data from the session
+  </Step>
+  <Step title="Emotion prioritization">
+    Identify the top 3 emotions by confidence score
+  </Step>
+  <Step title="Prompt construction">
+    Combine transcript and emotion data into a therapeutic prompt
+  </Step>
+  <Step title="AI generation">
+    Generate personalized feedback using Gemini 2.0 Flash
+  </Step>
+  <Step title="Response delivery">
+    Present feedback to the user with context
+  </Step>
+</Steps>
+
+## Implementation
+
+The therapeutic feedback system is implemented in the Gemini route:
+
+```typescript Backend/routes/gemini.ts
+import express, { Request, Response } from 'express';
+
+const router = express.Router();
+
+router.post('/', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { transcript, emoData } = req.body;
+
+    if (!transcript) {
+      res.status(400).json({ error: 'Transcript is required' });
+      return;
+    }
+    
+    const emotionData = emoData || {};
+
+    // Format top 3 emotions with scores
+    const formattedEmoData = Object.entries(emotionData)
+      .sort(([, a], [, b]) => (b as number) - (a as number))
+      .slice(0, 3)
+      .map(([emotion, score]) => 
+        `${emotion}: ${((score as number) * 100).toFixed(1)}%`
+      )
+      .join('\\n');
+
+    // Load and populate prompt template
+    const rawPrompt = process.env.GEMINI_PROMPT;
+    const prompt = rawPrompt
+      .replace('{{transcript}}', transcript)
+      .replace('{{emoData}}', formattedEmoData);
+
+    // Call Gemini API
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{ text: prompt }]
+          }],
+          generationConfig: {
+            temperature: 0.3,
+            topK: 20,
+            topP: 0.8,
+            maxOutputTokens: 100,
+          }
+        })
+      }
+    );
+
+    const data = await response.json();
+    
+    res.json({
+      response: data.candidates[0].content.parts[0].text,
+      emotions: emotionData
+    });
+  } catch (error) {
+    res.status(500).json({
+      error: 'Unable to process your request at this time'
+    });
+  }
+});
+```
+
+<Note>
+The system uses a configurable prompt template stored in the `GEMINI_PROMPT` environment variable, allowing you to customize the therapeutic approach.
+</Note>
+
+## Emotion data formatting
+
+Emotion data is processed to focus on the most significant emotional states:
+
+<CodeGroup>
+```typescript Emotion Processing
+// Extract top 3 emotions by score
+const formattedEmoData = Object.entries(emotionData)
+  .sort(([, a], [, b]) => (b as number) - (a as number))
+  .slice(0, 3)
+  .map(([emotion, score]) => 
+    `${emotion}: ${((score as number) * 100).toFixed(1)}%`
+  )
+  .join('\\n');
+```
+
+```text Example Output
+anxious: 78.5%
+sad: 65.2%
+calm: 42.1%
+```
+</CodeGroup>
+
+<Info>
+Converting scores to percentages (0-100 scale) makes them more interpretable for both the AI model and end users.
+</Info>
+
+## Generation configuration
+
+The Gemini model is configured for therapeutic contexts:
+
+### Temperature: 0.3
+Low temperature ensures consistent, reliable responses that stay focused on therapeutic goals rather than creative exploration.
+
+### Top-K: 20
+Limits token selection to the top 20 most likely options, maintaining coherent and contextually appropriate language.
+
+### Top-P: 0.8
+Uses nucleus sampling to balance between predictability and natural language variation.
+
+### Max tokens: 100
+Limits responses to concise, actionable feedback that users can easily digest.
+
+<Tip>
+These conservative parameters prioritize safety and reliability over creativity, which is appropriate for therapeutic applications.
+</Tip>
+
+## Prompt engineering
+
+The system uses a template-based approach for prompt construction:
+
+```text Prompt Template
+You are a compassionate AI therapist analyzing a conversation.
+
+Transcript:
+{{transcript}}
+
+Detected emotions:
+{{emoData}}
+
+Provide brief, empathetic therapeutic feedback addressing the emotional state and conversation content.
+```
+
+<Accordion title="Prompt design principles">
+- **Context first**: Provide the AI with full conversation context
+- **Emotion integration**: Explicitly include emotion data for analysis
+- **Role definition**: Clearly define the AI's therapeutic role
+- **Output constraints**: Request brief, actionable feedback
+- **Empathy focus**: Emphasize compassionate, supportive responses
+</Accordion>
+
+## Response structure
+
+The API returns both the generated feedback and the original emotion data:
+
+```typescript Response Type
+interface TherapeuticResponse {
+  response: string;      // Generated therapeutic feedback
+  emotions: Record<string, number>;  // Original emotion scores
+}
+```
+
+<ResponseExample>
+```json Example Response
+{
+  "response": "I notice you're experiencing significant anxiety alongside sadness. It's completely valid to feel this way. Let's explore what might be contributing to these feelings and identify coping strategies that work for you.",
+  "emotions": {
+    "anxious": 0.785,
+    "sad": 0.652,
+    "calm": 0.421,
+    "confident": 0.245
+  }
+}
+```
+</ResponseExample>
+
+## Caching strategy
+
+The system implements intelligent caching for conversation entries:
+
+```typescript Backend/routes/gemini.ts
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
+interface CacheData {
+  entries: Entry[];
+  lastUpdated: number;
+  lastModified: number;
+}
+
+let entriesCache: CacheData | null = null;
+
+async function getEntriesWithCache(): Promise<Entry[]> {
+  const stats = await fs.stat(ENTRIES_FILE_PATH);
+  const fileModified = stats.mtimeMs;
+
+  // Return cached data if valid
+  if (entriesCache && 
+      Date.now() - entriesCache.lastUpdated < CACHE_DURATION &&
+      entriesCache.lastModified === fileModified) {
+    return entriesCache.entries;
+  }
+
+  // Read fresh data and update cache
+  const entriesData = await fs.readFile(ENTRIES_FILE_PATH, 'utf-8');
+  const entries = JSON.parse(entriesData);
+
+  entriesCache = {
+    entries,
+    lastUpdated: Date.now(),
+    lastModified: fileModified
+  };
+
+  return entries;
+}
+```
+
+<CardGroup cols={2}>
+  <Card title="Performance" icon="gauge">
+    Reduces file I/O operations by caching frequently accessed data
+  </Card>
+  <Card title="Freshness" icon="clock">
+    Invalidates cache when the underlying file changes
+  </Card>
+  <Card title="Reliability" icon="shield-check">
+    Falls back to cached data if file reading fails
+  </Card>
+  <Card title="Efficiency" icon="bolt">
+    5-minute cache duration balances freshness and performance
+  </Card>
+</CardGroup>
+
+## Data structures
+
+The system uses typed interfaces for type safety:
+
+```typescript Type Definitions
+interface Emotions {
+  [key: string]: number;
+}
+
+interface Turn {
+  speaker: "user" | "assistant";
+  text: string;
+  timestamp: string;
+  emotions: Emotions;
+}
+
+interface Entry {
+  conversation_id: string;
+  timestamp_ms: number;
+  turns: Turn[];
+}
+```
+
+## Error handling
+
+The system implements comprehensive error handling:
+
+<Tabs>
+  <Tab title="Validation errors">
+    ```typescript
+    if (!transcript) {
+      console.error('No transcript provided');
+      res.status(400).json({ error: 'Transcript is required' });
+      return;
+    }
+    ```
+  </Tab>
+  <Tab title="Configuration errors">
+    ```typescript
+    if (!apiKey) {
+      console.error('GEMINI_API_KEY is missing');
+      res.status(500).json({ 
+        error: 'Unable to process your request' 
+      });
+      return;
+    }
+    ```
+  </Tab>
+  <Tab title="API errors">
+    ```typescript
+    if (!response.ok) {
+      console.error('[Gemini API Error]', data);
+      res.status(response.status).json({
+        error: 'Unable to process your request'
+      });
+      return;
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+Error messages shown to users are intentionally generic to avoid exposing implementation details or sensitive configuration information.
+</Warning>
+
+## Environment variables
+
+Required configuration for therapeutic feedback:
+
+<ParamField path="GEMINI_API_KEY" type="string" required>
+  Your Google AI API key for accessing Gemini models
+</ParamField>
+
+<ParamField path="GEMINI_PROMPT" type="string" required>
+  Template for therapeutic prompts with `{{transcript}}` and `{{emoData}}` placeholders
+</ParamField>
+
+## API reference
+
+### Generate therapeutic feedback
+
+<ParamField body="transcript" type="string" required>
+  Complete conversation transcript to analyze
+</ParamField>
+
+<ParamField body="emoData" type="object" required>
+  Emotion scores as key-value pairs where keys are emotion names and values are confidence scores (0-1)
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST https://your-api.com/api/gemini \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transcript": "User: I am feeling overwhelmed lately.\nAssistant: Tell me more about what is overwhelming you.",
+    "emoData": {
+      "anxious": 0.785,
+      "sad": 0.652,
+      "calm": 0.421
+    }
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch('/api/gemini', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    transcript: conversation.getTranscript(),
+    emoData: conversation.getEmotions()
+  })
+});
+
+const feedback = await response.json();
+```
+</RequestExample>
+
+## Best practices
+
+<AccordionGroup>
+  <Accordion title="Prompt customization">
+    Tailor the `GEMINI_PROMPT` template to match your therapeutic approach, whether CBT, DBT, or another modality.
+  </Accordion>
+  <Accordion title="Context window management">
+    Keep transcripts concise to fit within model context limits while providing sufficient context for meaningful feedback.
+  </Accordion>
+  <Accordion title="Emotion data quality">
+    Ensure emotion data is from recent analysis to maintain relevance with the conversation context.
+  </Accordion>
+  <Accordion title="Response validation">
+    Implement additional validation to ensure generated feedback aligns with therapeutic principles.
+  </Accordion>
+</AccordionGroup>
+
+## Limitations
+
+<Warning>
+AI-generated therapeutic feedback should complement, not replace, professional mental health care. Always encourage users to seek professional help for serious concerns.
+</Warning>
+
+- **Not a replacement for therapy**: AI feedback is supportive, not diagnostic or prescriptive
+- **Context limitations**: 100 token limit may not allow for complex therapeutic explorations
+- **Model biases**: Gemini may reflect biases present in training data
+- **Crisis situations**: AI is not equipped to handle mental health emergencies
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Voice emotion detection" icon="microphone" href="/features/voice-emotion-detection">
+    Learn how emotions are detected from voice input
+  </Card>
+  <Card title="Conversation insights" icon="chart-bar" href="/features/conversation-insights">
+    Explore comprehensive session analytics
+  </Card>
+</CardGroup>

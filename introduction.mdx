@@ -1,0 +1,220 @@
+---
+title: Welcome to SvaraAI
+description: An emotion-aware voice therapy application that detects emotions from voice and provides intelligent, therapeutic feedback
+mode: custom
+---
+
+<div className="relative w-full py-20 bg-gradient-to-br from-[#E07155] via-[#E39682] to-[#FED5C7] dark:from-[#D65A3F] dark:via-[#E07155] dark:to-[#E39682] overflow-hidden">
+  <div className="max-w-6xl mx-auto px-6 relative z-10">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="lg:col-span-7">
+        <h1 className="text-5xl lg:text-6xl font-bold text-white mb-6">
+          Welcome to SvaraAI Documentation
+        </h1>
+        <p className="text-xl text-white/90 mb-8 max-w-2xl">
+          Build emotion-aware voice therapy experiences with real-time emotion detection and AI-powered therapeutic feedback.
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <a
+            href="/quickstart"
+            className="inline-block px-8 py-3 bg-white text-[#E07155] font-semibold rounded-lg hover:bg-white/90 transition-colors"
+          >
+            Get Started
+          </a>
+          <a
+            href="/api/overview"
+            className="inline-block px-8 py-3 border-2 border-white/30 bg-white/10 text-white font-semibold rounded-lg hover:bg-white/20 transition-colors"
+          >
+            Explore API
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Quick Start</h2>
+  <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
+    Get SvaraAI up and running in minutes
+  </p>
+
+  <Steps>
+    <Step title="Clone the repository">
+      Clone the SvaraAI repository to your local machine:
+      
+      ```bash
+      git clone https://github.com/whysooharsh/svaraAI.git
+      cd svaraAI
+      ```
+    </Step>
+
+    <Step title="Set up environment variables">
+      Create `.env` files in both Frontend and Backend directories with your API keys:
+      
+      **Frontend/.env**
+      ```bash
+      VITE_HUME_API_KEY=your_hume_api_key
+      VITE_HUME_CONFIG_ID=your_hume_config_id
+      ```
+      
+      **Backend/.env**
+      ```bash
+      VITE_HUME_API_KEY=your_hume_api_key
+      HUME_SECRET_KEY=your_hume_secret_key
+      GEMINI_API_KEY=your_gemini_api_key
+      GEMINI_PROMPT=your_therapeutic_prompt_template
+      ```
+      
+      <Note>
+        You'll need API keys from [Hume AI](https://hume.ai) and [Google Gemini](https://ai.google.dev).
+      </Note>
+    </Step>
+
+    <Step title="Install dependencies and run">
+      Install dependencies for both frontend and backend, then start the development servers:
+      
+      ```bash
+      # Backend
+      cd Backend
+      npm install
+      npm run dev
+      
+      # Frontend (in a new terminal)
+      cd Frontend
+      npm install
+      npm run dev
+      ```
+      
+      The frontend will be available at `http://localhost:5173` and the backend at `http://localhost:5000`.
+    </Step>
+
+    <Step title="Start a conversation">
+      Navigate to the playground at `/playground` and click the microphone button to start a voice conversation. SvaraAI will detect your emotions in real-time and provide therapeutic feedback.
+      
+      <Tip>
+        After your conversation, visit `/insights` to view detailed emotion analytics and AI-generated insights.
+      </Tip>
+    </Step>
+  </Steps>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Explore by Topic</h2>
+  <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
+    Learn about SvaraAI's core capabilities
+  </p>
+
+  <CardGroup cols={2}>
+    <Card
+      title="Voice Emotion Detection"
+      icon="microphone"
+      href="/features/voice-emotion-detection"
+    >
+      Real-time emotion detection from voice using Hume AI's prosody analysis
+    </Card>
+    <Card
+      title="Therapeutic Feedback"
+      icon="brain"
+      href="/features/therapeutic-feedback"
+    >
+      AI-powered therapeutic responses generated with Google Gemini
+    </Card>
+    <Card
+      title="Conversation Insights"
+      icon="chart-line"
+      href="/features/conversation-insights"
+    >
+      Detailed emotion analytics and conversation history
+    </Card>
+    <Card
+      title="Architecture Overview"
+      icon="sitemap"
+      href="/architecture/overview"
+    >
+      Understand how SvaraAI's frontend and backend work together
+    </Card>
+  </CardGroup>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Key Features</h2>
+  <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
+    What makes SvaraAI powerful
+  </p>
+
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="p-6 rounded-2xl border border-gray-200 dark:border-[#27272a] bg-gray-50 dark:bg-[#1a1d27] hover:border-[#E07155] dark:hover:border-[#E07155] transition-colors">
+      <div className="w-12 h-12 rounded-lg bg-[#E07155]/10 dark:bg-[#E07155]/20 flex items-center justify-center mb-4">
+        <svg className="w-6 h-6 text-[#E07155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+        </svg>
+      </div>
+      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+        Real-time Voice Analysis
+      </h3>
+      <p className="text-gray-600 dark:text-gray-400">
+        Detect emotions from voice in real-time using Hume AI's advanced prosody and language models
+      </p>
+    </div>
+
+    <div className="p-6 rounded-2xl border border-gray-200 dark:border-[#27272a] bg-gray-50 dark:bg-[#1a1d27] hover:border-[#E07155] dark:hover:border-[#E07155] transition-colors">
+      <div className="w-12 h-12 rounded-lg bg-[#E07155]/10 dark:bg-[#E07155]/20 flex items-center justify-center mb-4">
+        <svg className="w-6 h-6 text-[#E07155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+      </div>
+      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+        Intelligent Feedback
+      </h3>
+      <p className="text-gray-600 dark:text-gray-400">
+        Get personalized therapeutic responses powered by Google Gemini's AI
+      </p>
+    </div>
+
+    <div className="p-6 rounded-2xl border border-gray-200 dark:border-[#27272a] bg-gray-50 dark:bg-[#1a1d27] hover:border-[#E07155] dark:hover:border-[#E07155] transition-colors">
+      <div className="w-12 h-12 rounded-lg bg-[#E07155]/10 dark:bg-[#E07155]/20 flex items-center justify-center mb-4">
+        <svg className="w-6 h-6 text-[#E07155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      </div>
+      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+        Emotion Analytics
+      </h3>
+      <p className="text-gray-600 dark:text-gray-400">
+        Track emotional patterns over time with detailed conversation insights
+      </p>
+    </div>
+
+    <div className="p-6 rounded-2xl border border-gray-200 dark:border-[#27272a] bg-gray-50 dark:bg-[#1a1d27] hover:border-[#E07155] dark:hover:border-[#E07155] transition-colors">
+      <div className="w-12 h-12 rounded-lg bg-[#E07155]/10 dark:bg-[#E07155]/20 flex items-center justify-center mb-4">
+        <svg className="w-6 h-6 text-[#E07155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+        </svg>
+      </div>
+      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+        Voice Chat Interface
+      </h3>
+      <p className="text-gray-600 dark:text-gray-400">
+        Natural voice conversations with visual emotion display and FFT visualization
+      </p>
+    </div>
+  </div>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <div className="p-10 rounded-2xl bg-gradient-to-br from-[#E07155]/10 to-[#FED5C7]/10 dark:from-[#E07155]/20 dark:to-[#D65A3F]/20 border border-[#E07155]/20 dark:border-[#E07155]/30">
+    <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+      Ready to get started?
+    </h2>
+    <p className="text-lg text-gray-600 dark:text-gray-400 mb-6">
+      Follow our quickstart guide to set up SvaraAI and start building emotion-aware voice experiences.
+    </p>
+    <a
+      href="/quickstart"
+      className="inline-block px-8 py-3 bg-[#E07155] text-white font-semibold rounded-lg hover:bg-[#D65A3F] transition-colors"
+    >
+      View Quickstart Guide
+    </a>
+  </div>
+</div>

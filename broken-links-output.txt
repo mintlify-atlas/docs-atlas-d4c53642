@@ -1,0 +1,4 @@
+checking for broken links...
+
+[2K[1A[2K[Gfound 9 broken links in 5 files
+

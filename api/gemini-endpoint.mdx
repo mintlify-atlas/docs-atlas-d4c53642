@@ -1,0 +1,189 @@
+---
+title: Gemini endpoint
+description: Generate AI-powered responses using conversation transcripts and emotion data
+---
+
+The Gemini endpoint generates contextual responses using Google's Gemini 2.0 Flash model, incorporating both conversation transcripts and emotional analysis data.
+
+## Endpoint
+
+<CodeGroup>
+```bash POST /api/gemini
+POST http://localhost:5000/api/gemini
+```
+</CodeGroup>
+
+## Request body
+
+<ParamField body="transcript" type="string" required>
+  The conversation transcript text to analyze and respond to
+</ParamField>
+
+<ParamField body="emoData" type="object">
+  Object containing emotion names as keys and confidence scores (0-1) as values. The top 3 emotions by score are used in the prompt.
+  
+  Example:
+  ```json
+  {
+    "joy": 0.85,
+    "contentment": 0.72,
+    "interest": 0.68,
+    "surprise": 0.45
+  }
+  ```
+</ParamField>
+
+## Response
+
+<ResponseField name="response" type="string">
+  The AI-generated response text from Gemini
+</ResponseField>
+
+<ResponseField name="emotions" type="object">
+  The emotion data that was provided in the request, echoed back in the response
+</ResponseField>
+
+## Example request
+
+<CodeGroup>
+```bash curl
+curl -X POST http://localhost:5000/api/gemini \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transcript": "I had a really great day today. Everything went well at work.",
+    "emoData": {
+      "joy": 0.85,
+      "contentment": 0.72,
+      "interest": 0.68
+    }
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch('http://localhost:5000/api/gemini', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    transcript: 'I had a really great day today. Everything went well at work.',
+    emoData: {
+      joy: 0.85,
+      contentment: 0.72,
+      interest: 0.68
+    }
+  })
+});
+
+const result = await response.json();
+console.log(result);
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    'http://localhost:5000/api/gemini',
+    json={
+        'transcript': 'I had a really great day today. Everything went well at work.',
+        'emoData': {
+            'joy': 0.85,
+            'contentment': 0.72,
+            'interest': 0.68
+        }
+    }
+)
+
+result = response.json()
+print(result)
+```
+</CodeGroup>
+
+## Example response
+
+```json
+{
+  "response": "That's wonderful to hear! It sounds like you had a very productive and fulfilling day.",
+  "emotions": {
+    "joy": 0.85,
+    "contentment": 0.72,
+    "interest": 0.68
+  }
+}
+```
+
+## Error responses
+
+<ResponseField name="error" type="string">
+  Description of the error that occurred
+</ResponseField>
+
+### Missing transcript (400)
+
+```json
+{
+  "error": "Transcript is required"
+}
+```
+
+### Server configuration error (500)
+
+```json
+{
+  "error": "Unable to process your request at this time"
+}
+```
+
+## Model configuration
+
+The endpoint uses the following Gemini API parameters:
+
+<ParamField body="temperature" type="number" default="0.3">
+  Controls randomness in the response (0.0-1.0). Lower values make output more deterministic.
+</ParamField>
+
+<ParamField body="topK" type="number" default="20">
+  Limits the number of tokens considered at each step
+</ParamField>
+
+<ParamField body="topP" type="number" default="0.8">
+  Nucleus sampling parameter for controlling diversity
+</ParamField>
+
+<ParamField body="maxOutputTokens" type="number" default="100">
+  Maximum length of the generated response
+</ParamField>
+
+## Emotion processing
+
+When `emoData` is provided:
+
+1. Emotions are sorted by score (highest to lowest)
+2. The top 3 emotions are selected
+3. Scores are converted to percentages with one decimal place
+4. Formatted as `emotion: score%` and included in the prompt
+
+Example formatted emotion data:
+```
+joy: 85.0%
+contentment: 72.0%
+interest: 68.0%
+```
+
+## Implementation details
+
+The endpoint:
+
+1. Validates that `transcript` is provided
+2. Processes emotion data (if provided) to extract top 3 emotions
+3. Formats a prompt using the `GEMINI_PROMPT` environment variable template
+4. Sends the request to Gemini 2.0 Flash model
+5. Extracts and returns the generated text response
+
+<Info>
+  The endpoint requires `GEMINI_API_KEY` and `GEMINI_PROMPT` environment variables to be configured.
+</Info>
+
+<Note>
+  If `emoData` is not provided, the endpoint will still process the transcript with an empty emotion context.
+</Note>

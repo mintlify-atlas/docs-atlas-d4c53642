@@ -1,0 +1,278 @@
+---
+title: Entries endpoint
+description: Save and manage conversation entries with emotion analysis data
+---
+
+The Entries endpoint saves conversation messages with associated emotion data to persistent storage. It maintains up to 20 entries and prevents duplicate messages.
+
+## Endpoint
+
+<CodeGroup>
+```bash POST /api/save-entry
+POST http://localhost:5000/api/save-entry
+```
+</CodeGroup>
+
+## Request body
+
+<ParamField body="messages" type="array" required>
+  Array of message objects from the conversation. Each message should contain type, content, timestamp, and optional emotion data.
+  
+  <Expandable title="Message object properties">
+    <ParamField body="type" type="string" required>
+      Message type. Must be either `"user_message"` or `"assistant_message"`
+    </ParamField>
+    
+    <ParamField body="message" type="object" required>
+      <Expandable title="properties">
+        <ParamField body="content" type="string" required>
+          The text content of the message
+        </ParamField>
+      </Expandable>
+    </ParamField>
+    
+    <ParamField body="receivedAt" type="string" required>
+      ISO 8601 timestamp of when the message was received
+    </ParamField>
+    
+    <ParamField body="models" type="object">
+      <Expandable title="properties">
+        <ParamField body="prosody" type="object">
+          <Expandable title="properties">
+            <ParamField body="scores" type="object">
+              Object containing emotion names as keys and confidence scores (0-1) as values
+            </ParamField>
+          </Expandable>
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="success" type="boolean">
+  Indicates whether the entry was saved successfully
+</ResponseField>
+
+## Example request
+
+<CodeGroup>
+```bash curl
+curl -X POST http://localhost:5000/api/save-entry \
+  -H "Content-Type: application/json" \
+  -d '{
+    "messages": [
+      {
+        "type": "user_message",
+        "message": {
+          "content": "I had a really great day today!"
+        },
+        "receivedAt": "2026-03-04T10:30:00Z",
+        "models": {
+          "prosody": {
+            "scores": {
+              "joy": 0.85,
+              "contentment": 0.72,
+              "interest": 0.68,
+              "excitement": 0.55
+            }
+          }
+        }
+      },
+      {
+        "type": "assistant_message",
+        "message": {
+          "content": "That's wonderful to hear!"
+        },
+        "receivedAt": "2026-03-04T10:30:05Z"
+      }
+    ]
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch('http://localhost:5000/api/save-entry', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    messages: [
+      {
+        type: 'user_message',
+        message: {
+          content: 'I had a really great day today!'
+        },
+        receivedAt: '2026-03-04T10:30:00Z',
+        models: {
+          prosody: {
+            scores: {
+              joy: 0.85,
+              contentment: 0.72,
+              interest: 0.68,
+              excitement: 0.55
+            }
+          }
+        }
+      },
+      {
+        type: 'assistant_message',
+        message: {
+          content: 'That\'s wonderful to hear!'
+        },
+        receivedAt: '2026-03-04T10:30:05Z'
+      }
+    ]
+  })
+});
+
+const result = await response.json();
+console.log(result);
+```
+
+```python Python
+import requests
+from datetime import datetime
+
+response = requests.post(
+    'http://localhost:5000/api/save-entry',
+    json={
+        'messages': [
+            {
+                'type': 'user_message',
+                'message': {
+                    'content': 'I had a really great day today!'
+                },
+                'receivedAt': '2026-03-04T10:30:00Z',
+                'models': {
+                    'prosody': {
+                        'scores': {
+                            'joy': 0.85,
+                            'contentment': 0.72,
+                            'interest': 0.68,
+                            'excitement': 0.55
+                        }
+                    }
+                }
+            },
+            {
+                'type': 'assistant_message',
+                'message': {
+                    'content': 'That\'s wonderful to hear!'
+                },
+                'receivedAt': '2026-03-04T10:30:05Z'
+            }
+        ]
+    }
+)
+
+result = response.json()
+print(result)
+```
+</CodeGroup>
+
+## Example response
+
+```json
+{
+  "success": true
+}
+```
+
+## Error responses
+
+<ResponseField name="error" type="string">
+  Description of the error that occurred
+</ResponseField>
+
+### Invalid messages format (400)
+
+```json
+{
+  "error": "Invalid messages format"
+}
+```
+
+### Save failed (500)
+
+```json
+{
+  "error": "Failed to save entry"
+}
+```
+
+## Stored entry format
+
+Entries are stored in `Backend/data/entries.json` with the following structure:
+
+```json
+[
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "timestamp": 1709550600000,
+    "messages": [
+      {
+        "type": "user_message",
+        "content": "I had a really great day today!",
+        "emotions": [
+          {
+            "emotion": "joy",
+            "score": 0.85
+          },
+          {
+            "emotion": "contentment",
+            "score": 0.72
+          },
+          {
+            "emotion": "interest",
+            "score": 0.68
+          }
+        ],
+        "timestamp": "2026-03-04T10:30:00Z"
+      }
+    ]
+  }
+]
+```
+
+## Behavior details
+
+### Message filtering
+
+Only messages with type `"user_message"` or `"assistant_message"` are saved. Other message types are filtered out.
+
+### Emotion processing
+
+When emotion data is present in `models.prosody.scores`:
+
+1. All emotions are sorted by score (highest to lowest)
+2. The top 3 emotions are extracted
+3. Each emotion is stored with its name and score
+
+If no emotion data is provided, the `emotions` array will be empty.
+
+### Duplicate prevention
+
+The endpoint prevents duplicate messages by:
+
+1. Generating a unique identifier from timestamp and content
+2. Checking if this identifier already exists in stored entries
+3. Only saving messages that don't already exist
+
+### Entry limit
+
+The system maintains a maximum of 20 entries. When a new entry is added:
+
+1. If there are already 20 entries, the oldest entry is removed
+2. The new entry is appended to the end
+
+Each entry is assigned a unique UUID and timestamp when created.
+
+<Info>
+  Entries are stored in `Backend/data/entries.json`. The directory is created automatically if it doesn't exist.
+</Info>
+
+<Note>
+  The endpoint returns `{"success": true}` even if no new messages were saved (due to duplicates). Check the stored file to verify new entries were added.
+</Note>

@@ -1,0 +1,58 @@
+---
+title: API overview
+description: Learn how to integrate with the SvaraAI REST API to analyze conversations and manage entries
+---
+
+The SvaraAI API provides endpoints for emotion analysis, AI-powered conversation responses, and conversation management. All endpoints use JSON for request and response bodies.
+
+## Base URL
+
+The API runs on port 5000 by default:
+
+```
+http://localhost:5000/api
+```
+
+## Authentication
+
+Currently, the API does not require authentication for local development. Production deployments should implement appropriate authentication mechanisms.
+
+## Available endpoints
+
+<CardGroup cols={2}>
+  <Card title="Hume endpoint" icon="wave-pulse" href="/api/hume-endpoint">
+    Analyze audio for emotional content using Hume AI
+  </Card>
+  
+  <Card title="Gemini endpoint" icon="sparkles" href="/api/gemini-endpoint">
+    Generate AI responses based on transcript and emotion data
+  </Card>
+  
+  <Card title="Entries endpoint" icon="floppy-disk" href="/api/entries-endpoint">
+    Save and manage conversation entries
+  </Card>
+</CardGroup>
+
+## Error handling
+
+All endpoints return standard HTTP status codes:
+
+- `200` - Success
+- `400` - Bad request (missing or invalid parameters)
+- `500` - Server error
+
+Error responses follow this format:
+
+```json
+{
+  "error": "Error message describing what went wrong"
+}
+```
+
+## Content type
+
+All requests should include the `Content-Type: application/json` header. The API returns JSON responses for all endpoints.
+
+## CORS
+
+CORS is enabled for all origins in development. Configure appropriate CORS settings for production deployments.

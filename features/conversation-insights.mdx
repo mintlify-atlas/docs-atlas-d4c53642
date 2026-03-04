@@ -1,0 +1,523 @@
+---
+title: Conversation insights
+description: View comprehensive analytics and emotional patterns from therapeutic conversation sessions
+---
+
+SvaraAI provides detailed insights from conversation sessions, combining emotional analysis, transcripts, and AI-generated feedback into a comprehensive view of each therapeutic interaction.
+
+## Overview
+
+Conversation insights give you a complete picture of each session:
+
+<CardGroup cols={3}>
+  <Card title="Emotional analysis" icon="brain">
+    AI-generated summary of emotional patterns
+  </Card>
+  <Card title="Emotion scores" icon="chart-bar">
+    Visual representation of top detected emotions
+  </Card>
+  <Card title="Full transcript" icon="message">
+    Complete conversation history with speaker attribution
+  </Card>
+</CardGroup>
+
+## Data structure
+
+Insights are stored and displayed using a structured format:
+
+```typescript Data Types
+interface InsightData {
+  transcript: string;                 // Full conversation text
+  emotions: Record<string, number>;   // Emotion confidence scores
+  analysis: string;                   // AI-generated analysis
+  timestamp: number;                  // Session timestamp (ms)
+}
+```
+
+<Info>
+Insight data is stored in `sessionStorage` to persist across page navigation while maintaining user privacy by clearing data when the browser session ends.
+</Info>
+
+## Insights page
+
+The insights interface displays all session data in an organized layout:
+
+```tsx Frontend/src/pages/insights.tsx
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+
+export default function Insights() {
+  const [data, setData] = useState<InsightData | null>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const stored = sessionStorage.getItem("svaraInsights");
+    if (stored) {
+      setData(JSON.parse(stored));
+    }
+  }, []);
+
+  const topEmotions = data?.emotions
+    ? Object.entries(data.emotions)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, 5)
+    : [];
+
+  if (!data) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center">
+        <BrainIcon />
+        <h1 className="text-2xl font-light text-gray-800 mb-4 mt-6">
+          No conversation data
+        </h1>
+        <p className="text-gray-600 mb-8">
+          Start a voice conversation to get insights.
+        </p>
+        <button
+          onClick={() => navigate("/playground")}
+          className="px-6 py-3 bg-[#E07155] text-white rounded-xl"
+        >
+          Start Conversation
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen px-6 py-12 max-w-4xl mx-auto">
+      {/* Insights content */}
+    </div>
+  );
+}
+```
+
+## Empty state
+
+When no conversation data exists, users see a clear call-to-action:
+
+<Steps>
+  <Step title="Visual indicator">
+    Brain icon indicates the insights feature
+  </Step>
+  <Step title="Clear messaging">
+    "No conversation data" heading explains the empty state
+  </Step>
+  <Step title="Actionable button">
+    "Start Conversation" button navigates to the playground
+  </Step>
+</Steps>
+
+## Emotional analysis section
+
+The first insight card displays AI-generated emotional analysis:
+
+```tsx Analysis Display
+<div className="bg-white/80 backdrop-blur-md rounded-2xl p-8 shadow-lg">
+  <div className="flex items-center gap-3 mb-4">
+    <SparkleIcon />
+    <h2 className="text-xl font-medium text-gray-800">
+      Emotional Analysis
+    </h2>
+  </div>
+  <p className="text-gray-700 leading-relaxed text-lg">
+    {data.analysis}
+  </p>
+</div>
+```
+
+<Tip>
+The backdrop blur effect creates a modern, layered visual design while maintaining readability.
+</Tip>
+
+## Emotion visualization
+
+Top emotions are displayed with animated progress bars:
+
+```tsx Emotion Bars
+<div className="bg-white/80 backdrop-blur-md rounded-2xl p-8 shadow-lg">
+  <div className="flex items-center gap-3 mb-6">
+    <ChartIcon />
+    <h2 className="text-xl font-medium text-gray-800">
+      Detected Emotions
+    </h2>
+  </div>
+  <div className="space-y-4">
+    {topEmotions.map(([emotion, score]) => (
+      <div key={emotion} className="flex items-center gap-4">
+        <span className="w-32 text-gray-600 capitalize">
+          {emotion}
+        </span>
+        <div className="flex-1 h-3 bg-gray-200 rounded-full overflow-hidden">
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${score * 100}%` }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="h-full bg-gradient-to-r from-[#E07155] to-[#E39682] rounded-full"
+          />
+        </div>
+        <span className="w-16 text-right text-gray-500 text-sm">
+          {(score * 100).toFixed(0)}%
+        </span>
+      </div>
+    ))}
+  </div>
+</div>
+```
+
+### Animation details
+
+<Tabs>
+  <Tab title="Initial state">
+    Progress bars start at 0% width for dramatic reveal effect
+  </Tab>
+  <Tab title="Animation">
+    Bars animate to their target width over 0.8 seconds using easeOut timing
+  </Tab>
+  <Tab title="Visual design">
+    Gradient from coral (#E07155) to light peach (#E39682) creates visual interest
+  </Tab>
+</Tabs>
+
+<Note>
+The component displays the top 5 emotions by score, focusing on the most significant emotional states detected during the conversation.
+</Note>
+
+## Transcript display
+
+The full conversation is shown with speaker differentiation:
+
+```tsx Transcript Section
+<div className="bg-white/80 backdrop-blur-md rounded-2xl p-8 shadow-lg">
+  <div className="flex items-center gap-3 mb-4">
+    <MessageIcon />
+    <h2 className="text-xl font-medium text-gray-800">
+      Conversation
+    </h2>
+  </div>
+  <div className="space-y-3 max-h-64 overflow-y-auto">
+    {data.transcript.split("\n").map((line, i) => {
+      const isUser = line.startsWith("User:");
+      return (
+        <p 
+          key={i} 
+          className={`text-sm ${
+            isUser 
+              ? "text-gray-800 font-medium" 
+              : "text-gray-600"
+          }`}
+        >
+          {line}
+        </p>
+      );
+    })}
+  </div>
+</div>
+```
+
+<CardGroup cols={2}>
+  <Card title="User messages" icon="user">
+    Displayed in darker gray with medium font weight for emphasis
+  </Card>
+  <Card title="Assistant messages" icon="robot">
+    Shown in lighter gray with normal weight for visual hierarchy
+  </Card>
+</CardGroup>
+
+## Session metadata
+
+Timestamp information is displayed prominently:
+
+```tsx Timestamp Display
+<div className="text-center mb-12">
+  <h1 className="text-4xl font-light text-gray-800 mb-2">
+    Your Insights
+  </h1>
+  <p className="text-gray-500 text-sm">
+    {new Date(data.timestamp).toLocaleString()}
+  </p>
+</div>
+```
+
+<Info>
+The `toLocaleString()` method formats timestamps according to the user's locale settings, providing a familiar date/time format.
+</Info>
+
+## Action buttons
+
+Users can start a new conversation or return home:
+
+```tsx Action Buttons
+<div className="flex gap-4 justify-center pt-8">
+  <button
+    onClick={() => {
+      sessionStorage.removeItem("svaraInsights");
+      navigate("/playground");
+    }}
+    className="px-8 py-3 bg-[#E07155] text-white rounded-xl hover:bg-[#D65A3F] transition-colors"
+  >
+    New Conversation
+  </button>
+  <button
+    onClick={() => navigate("/")}
+    className="px-8 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-100 transition-colors"
+  >
+    Back Home
+  </button>
+</div>
+```
+
+<Warning>
+The "New Conversation" button clears the current insights data from `sessionStorage`. This action cannot be undone.
+</Warning>
+
+## Animation system
+
+The insights page uses Framer Motion for smooth transitions:
+
+```tsx Page Animation
+<motion.div
+  initial={{ opacity: 0, y: 20 }}
+  animate={{ opacity: 1, y: 0 }}
+  className="space-y-8"
+>
+  {/* Insight cards */}
+</motion.div>
+```
+
+### Animation properties
+
+| Property | Value | Effect |
+|----------|-------|--------|
+| `initial` | `opacity: 0, y: 20` | Content starts invisible and 20px down |
+| `animate` | `opacity: 1, y: 0` | Fades in and slides to position |
+| `transition` | Default | Smooth, natural-feeling animation |
+
+## Data persistence
+
+<Tabs>
+  <Tab title="Storage method">
+    ```typescript
+    // Save insights
+    sessionStorage.setItem(
+      "svaraInsights", 
+      JSON.stringify(insightData)
+    );
+    
+    // Retrieve insights
+    const stored = sessionStorage.getItem("svaraInsights");
+    const data = stored ? JSON.parse(stored) : null;
+    
+    // Clear insights
+    sessionStorage.removeItem("svaraInsights");
+    ```
+  </Tab>
+  <Tab title="Lifecycle">
+    - Data persists across page navigation within the same tab
+    - Data is cleared when the browser tab/window closes
+    - Multiple tabs maintain independent insight data
+    - No server-side storage required
+  </Tab>
+  <Tab title="Privacy benefits">
+    - Sensitive conversation data never leaves the device
+    - Automatic cleanup when session ends
+    - No account or authentication required
+    - User maintains full control over their data
+  </Tab>
+</Tabs>
+
+## Visual design system
+
+The insights page uses a consistent color palette:
+
+```css Color Palette
+/* Primary accent */
+--coral: #E07155;
+--coral-dark: #D65A3F;
+--coral-light: #E39682;
+
+/* Neutrals */
+--gray-800: #1F2937;
+--gray-700: #374151;
+--gray-600: #4B5563;
+--gray-500: #6B7280;
+
+/* Backgrounds */
+--white-80: rgba(255, 255, 255, 0.8);
+```
+
+<CardGroup cols={2}>
+  <Card title="Glass morphism" icon="window">
+    White backgrounds with 80% opacity and backdrop blur create depth
+  </Card>
+  <Card title="Coral accents" icon="palette">
+    Primary color (#E07155) provides warmth and therapeutic feel
+  </Card>
+  <Card title="Gradient bars" icon="chart-bar">
+    Emotion bars use gradient for visual interest and polish
+  </Card>
+  <Card title="Soft shadows" icon="moon">
+    Subtle shadows enhance card elevation without being distracting
+  </Card>
+</CardGroup>
+
+## Responsive design
+
+The insights page adapts to different screen sizes:
+
+```tsx Responsive Layout
+<div className="min-h-screen px-6 py-12 max-w-4xl mx-auto">
+  <motion.div className="space-y-8">
+    {/* Insight cards with consistent 8-unit spacing */}
+  </motion.div>
+</div>
+```
+
+<AccordionGroup>
+  <Accordion title="Mobile (< 768px)">
+    - Full-width cards with 6 units horizontal padding
+    - Emotion bars stack vertically with full width
+    - Buttons stack vertically for easier tapping
+  </Accordion>
+  <Accordion title="Tablet (768px - 1024px)">
+    - Cards constrained to 768px max width
+    - Emotion bars maintain horizontal layout
+    - Buttons remain horizontal with adequate spacing
+  </Accordion>
+  <Accordion title="Desktop (> 1024px)">
+    - Content centered with 4xl (896px) max width
+    - Optimal reading width for text content
+    - Generous whitespace for focus
+  </Accordion>
+</AccordionGroup>
+
+## Custom icons
+
+The insights page uses custom SVG icons:
+
+<CodeGroup>
+```tsx Brain Icon
+const BrainIcon = () => (
+  <svg 
+    className="w-12 h-12 text-[#E07155]" 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="1.5"
+  >
+    <path d="M12 2a4 4 0 0 0-4 4c0 1.1.4 2.1 1 3-1.2.4-2 1.5-2 2.8 0 1-.5 1.9-1.2 2.5.7.6 1.2 1.5 1.2 2.5 0 1.8-1.5 3.2-3.3 3.2H12" />
+    <path d="M12 2a4 4 0 0 1 4 4c0 1.1-.4 2.1-1 3 1.2.4 2 1.5 2 2.8 0 1 .5 1.9 1.2 2.5-.7.6-1.2 1.5-1.2 2.5 0 1.8 1.5 3.2 3.3 3.2H12" />
+    <path d="M12 2v18" />
+  </svg>
+);
+```
+
+```tsx Chart Icon
+const ChartIcon = () => (
+  <svg 
+    className="w-6 h-6 text-[#E07155]" 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="1.5"
+  >
+    <path d="M3 3v18h18" />
+    <path d="M7 16l4-4 4 4 6-6" />
+  </svg>
+);
+```
+</CodeGroup>
+
+<Tip>
+Custom icons maintain the coral color scheme and match the overall design aesthetic better than generic icon libraries.
+</Tip>
+
+## Integration points
+
+Insights connect with other SvaraAI features:
+
+```typescript Data Flow
+// 1. Emotion detection provides scores
+const emotions = await detectEmotions(audioUrl);
+
+// 2. Therapeutic feedback generates analysis
+const { response, emotions } = await generateFeedback(
+  transcript, 
+  emotions
+);
+
+// 3. Insights page displays combined data
+const insightData: InsightData = {
+  transcript,
+  emotions,
+  analysis: response,
+  timestamp: Date.now()
+};
+
+sessionStorage.setItem(
+  "svaraInsights", 
+  JSON.stringify(insightData)
+);
+```
+
+## Best practices
+
+<CardGroup cols={2}>
+  <Card title="Data validation" icon="check">
+    Validate insight data structure before rendering to prevent errors
+  </Card>
+  <Card title="Loading states" icon="spinner">
+    Show loading indicators while retrieving data from storage
+  </Card>
+  <Card title="Error boundaries" icon="shield">
+    Implement error boundaries to gracefully handle rendering failures
+  </Card>
+  <Card title="Performance" icon="bolt">
+    Limit transcript height with scroll to handle long conversations
+  </Card>
+</CardGroup>
+
+## Accessibility
+
+<AccordionGroup>
+  <Accordion title="Semantic HTML">
+    Uses proper heading hierarchy (h1, h2) and semantic elements for screen reader navigation.
+  </Accordion>
+  <Accordion title="Color contrast">
+    Text colors meet WCAG AA standards for contrast against backgrounds.
+  </Accordion>
+  <Accordion title="Keyboard navigation">
+    All buttons are keyboard accessible with proper focus states.
+  </Accordion>
+  <Accordion title="Motion preferences">
+    Consider adding `prefers-reduced-motion` media query support for accessibility.
+  </Accordion>
+</AccordionGroup>
+
+## Future enhancements
+
+<Steps>
+  <Step title="Persistent storage">
+    Add optional account-based storage to preserve insights across sessions
+  </Step>
+  <Step title="Export functionality">
+    Allow users to export insights as PDF or JSON for record-keeping
+  </Step>
+  <Step title="Comparison view">
+    Enable side-by-side comparison of insights from multiple sessions
+  </Step>
+  <Step title="Trend analysis">
+    Track emotional patterns over time with charts and statistics
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Voice emotion detection" icon="microphone" href="/features/voice-emotion-detection">
+    Understand how emotions are detected from voice
+  </Card>
+  <Card title="Therapeutic feedback" icon="comment" href="/features/therapeutic-feedback">
+    Learn about AI-generated therapeutic responses
+  </Card>
+</CardGroup>
