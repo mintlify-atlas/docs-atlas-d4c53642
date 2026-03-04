@@ -1,0 +1,76 @@
+{
+  "projectType": "saas",
+  "projectName": "SvaraAI",
+  "projectDescription": "An emotion-aware voice therapy application built with Hume Voice SDK that detects emotions from voice and provides intelligent, therapeutic feedback.",
+  "theme": "almond",
+  "primaryColor": "#E07155",
+  "lightColor": "#FED5C7",
+  "darkColor": "#D65A3F",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/voice-emotion-detection",
+              "features/therapeutic-feedback",
+              "features/conversation-insights"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": [
+              "architecture/overview",
+              "architecture/frontend",
+              "architecture/backend"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": [
+              "integrations/hume-ai",
+              "integrations/gemini-ai"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/overview",
+              "api/hume-endpoint",
+              "api/gemini-endpoint",
+              "api/entries-endpoint"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Real-time voice emotion detection using Hume AI",
+    "AI-powered therapeutic feedback with Gemini",
+    "Conversation insights and emotion analytics",
+    "Voice-based chat interface with visual emotion display",
+    "Session recording and analysis"
+  ],
+  "publicApiSurface": [
+    "POST /api/hume - Analyze audio emotions",
+    "POST /api/gemini - Generate therapeutic responses",
+    "POST /api/save-entry - Save conversation entries",
+    "VoiceProvider - React component for voice integration",
+    "Chat interface components (Messages, Controls, StartCall)"
+  ]
+}
